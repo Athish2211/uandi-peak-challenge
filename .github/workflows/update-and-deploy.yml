@@ -1,0 +1,92 @@
+name: Update Ketto Data & Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  fetch-data:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Fetch latest Ketto AMR data
+        id: ketto_fetch
+        continue-on-error: true
+        run: node scripts/fetch-ketto.mjs
+
+      - name: Preserve previous data if fetch failed
+        if: steps.ketto_fetch.outcome != 'success'
+        run: echo "::warning::Ketto fetch failed; keeping existing public/data.json."
+
+      - name: Commit updated public/data.json
+        if: steps.ketto_fetch.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet public/data.json; then
+            git add public/data.json
+            git commit -m "chore: refresh Ketto AMR fundraising data"
+            git push origin HEAD:main
+          else
+            echo "No changes in public/data.json."
+          fi
+
+  deploy:
+    needs: [fetch-data]
+    if: ${{ always() && (needs.fetch-data.result == 'success' || needs.fetch-data.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout latest code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

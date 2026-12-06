@@ -1,0 +1,394 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  KETTO_ACCESS_URL,
+  KETTO_GROUP_PATH,
+  KETTO_ROOT_URL,
+  TEAMS,
+} from '../src/config.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DATA_PATH = path.resolve(__dirname, '../public/data.json');
+
+const USER_AGENT =
+  'UAndIPeakChallengeTracker/1.0 (+https://github.com/Athish2211/uandi-peak-challenge)';
+
+// Fallback public search-only Meilisearch config extracted from uandiforeverychild.ketto.org
+const FALLBACK_MSEARCH = {
+  host: 'https://msearch.ketto.org',
+  index: 'fundraiser_prod',
+  key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzZWFyY2hSdWxlcyI6eyJwcm9kX2Rpc2Vhc2VzIjp7fSwicHJvZF9ob3NwaXRhbHMiOnt9LCJmdW5kcmFpc2VyX3Byb2QiOnsiZmlsdGVyIjoicGFyZW50X2NhdXNlX2lkICE9IDE0OSJ9fSwiYXBpS2V5VWlkIjoiMjk0YjYzMTAtZjdiNC00MDdiLTg2MWYtMGQ0MTJmMzdkZjc4IiwiaWF0IjoxNjc2ODg3NzkzfQ.CXJdTbdG2JMQPQYnCuXsrv0oFlOjDs8hO3w0Rep4lUE',
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function fetchWithRetry(url, options = {}, maxAttempts = 3) {
+  let lastErr;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(url, {
+        ...options,
+        headers: {
+          'User-Agent': USER_AGENT,
+          Accept: 'application/json, text/plain, */*',
+          ...(options.headers || {}),
+        },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!res.ok) {
+        const text = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status} for ${url}: ${text.slice(0, 200)}`);
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < maxAttempts) {
+        const delayMs = 1000 * Math.pow(2, attempt - 1) + Math.floor(Math.random() * 400);
+        console.warn(`[retry ${attempt}/${maxAttempts}] ${err.message} — waiting ${delayMs}ms`);
+        await sleep(delayMs);
+      }
+    }
+  }
+  throw lastErr;
+}
+
+async function fetchJson(url, options = {}) {
+  const res = await fetchWithRetry(url, options);
+  return res.json();
+}
+
+async function discoverMeilisearchConfig() {
+  try {
+    const html = await (await fetchWithRetry(KETTO_ROOT_URL)).text();
+    const mainMatch = html.match(/src="(main\.[a-f0-9]+\.js)"/i);
+    if (!mainMatch) return FALLBACK_MSEARCH;
+
+    const mainJsUrl = new URL(mainMatch[1], KETTO_ROOT_URL).toString();
+    const mainJs = await (await fetchWithRetry(mainJsUrl)).text();
+    const msMatch = mainJs.match(
+      /meilisearch:\s*\{[^}]*host:\s*"([^"]+)"[^}]*key:\s*"([^"]+)"[^}]*index:\s*"([^"]+)"/
+    );
+    if (!msMatch) return FALLBACK_MSEARCH;
+
+    return { host: msMatch[1], key: msMatch[2], index: msMatch[3] };
+  } catch (err) {
+    console.warn(`Could not dynamically read Meilisearch config (${err.message}); using fallback.`);
+    return FALLBACK_MSEARCH;
+  }
+}
+
+async function resolveGroupId(eventId, pathNames) {
+  let parentId = 0;
+  let currentGroup = null;
+
+  for (const targetName of pathNames) {
+    let page = 1;
+    let found = null;
+
+    while (!found) {
+      const url = `https://www.ketto.org/api/events/${eventId}/groups/${parentId}?limit=100&page=${page}&currency=INR&showError=false`;
+      const json = await fetchJson(url);
+      const items = json?.data?.data || [];
+      const lastPage = json?.data?.last_page || 1;
+
+      found = items.find(
+        (g) => normalizeName(g.name) === normalizeName(targetName)
+      );
+      if (found || page >= lastPage) break;
+      page += 1;
+    }
+
+    if (!found) {
+      throw new Error(`Could not find Ketto group "${targetName}" under parent ${parentId}`);
+    }
+    currentGroup = found;
+    parentId = found.id;
+  }
+
+  return currentGroup;
+}
+
+async function fetchAmrCampaigners(eventId, groupId, msearch) {
+  const allHits = [];
+  const limit = 100;
+  let offset = 0;
+
+  while (true) {
+    const res = await fetchJson(`${msearch.host}/indexes/${msearch.index}/search`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${msearch.key}`,
+        'Content-Type': 'application/json',
+        Origin: KETTO_ROOT_URL.replace(/\/$/, ''),
+        Referer: KETTO_ROOT_URL,
+      },
+      body: JSON.stringify({
+        q: '',
+        limit,
+        offset,
+        filter: [`event_entity_details_id=${eventId}`, `tag_id=${groupId}`],
+        sort: ['raised.currencies.INR:desc'],
+      }),
+    });
+
+    const hits = res?.hits || [];
+    allHits.push(...hits);
+    const total = res?.estimatedTotalHits ?? hits.length;
+    if (hits.length < limit || allHits.length >= total) break;
+    offset += limit;
+  }
+
+  return allHits.map((hit) => {
+    const title = (hit.title || '').trim();
+    const withMatch = title.match(/\bwith\s+(.+)$/i);
+    const titlePerson = withMatch ? withMatch[1].trim() : '';
+    const fullName = (hit.campaigner?.full_name || titlePerson || title).trim();
+    const rawInr = hit.raised?.currencies?.INR ?? Number(hit.raised?.raised ?? 0);
+    const raised = Math.round(Number(rawInr) || 0);
+    const url = hit.custom_tag
+      ? `https://www.ketto.org/fundraiser/${hit.custom_tag}`
+      : KETTO_ROOT_URL;
+
+    return {
+      id: hit.id,
+      name: fullName,
+      altNames: [...new Set([fullName, titlePerson].filter(Boolean))],
+      raised,
+      url,
+    };
+  });
+}
+
+function normalizeName(str) {
+  return (str || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function levenshtein(a, b) {
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+    }
+  }
+  return dp[m][n];
+}
+
+function similarity(a, b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const maxLen = Math.max(a.length, b.length);
+  return 1 - levenshtein(a, b) / maxLen;
+}
+
+/**
+ * Score how well a roster name (or alias) matches a Ketto campaigner's name(s).
+ * Returns a score in [0, 1]. Scores below 0.78 are treated as non-matches.
+ */
+function scoreCandidate(rosterQuery, kettoName) {
+  const qNorm = normalizeName(rosterQuery);
+  const kNorm = normalizeName(kettoName);
+  if (!qNorm || !kNorm) return 0;
+
+  if (qNorm === kNorm) return 1.0;
+
+  const qTokens = qNorm.split(' ');
+  const kTokens = kNorm.split(' ');
+
+  // Multi-token query: compare full string + token overlap
+  if (qTokens.length > 1) {
+    const fullSim = similarity(qNorm, kNorm);
+    const tokenHits = qTokens.filter((qt) =>
+      kTokens.some((kt) => similarity(qt, kt) >= 0.85)
+    ).length;
+    const overlap = tokenHits / qTokens.length;
+    return Math.max(fullSim, overlap * 0.94);
+  }
+
+  // Single-token roster name (e.g. "Darshan", "Ishitha", "Murli", "Siddharth")
+  const q = qTokens[0];
+
+  // Exact token match (prefer first-name position slightly over middle/last)
+  const exactIdx = kTokens.indexOf(q);
+  if (exactIdx === 0) return 0.97;
+  if (exactIdx > 0) return 0.93;
+
+  // Fuzzy token match (tolerant of spelling differences like Ishitha/Ishita, Murli/Murali)
+  let bestTokenScore = 0;
+  for (let i = 0; i < kTokens.length; i++) {
+    const kt = kTokens[i];
+    if (kt.length < 3) continue; // ignore single-letter initials like "R" or "V"
+    const sim = similarity(q, kt);
+    // Small tie-breaker preferring earlier token position
+    const posBonus = i === 0 ? 0.015 : 0;
+    bestTokenScore = Math.max(bestTokenScore, sim + posBonus);
+  }
+
+  return bestTokenScore;
+}
+
+function matchRosterToKetto(rosterMembers, kettoCampaigners) {
+  const MATCH_THRESHOLD = 0.78;
+  const candidates = [];
+
+  for (let rIdx = 0; rIdx < rosterMembers.length; rIdx++) {
+    const member = rosterMembers[rIdx];
+    const queries = [member.name, ...(member.aliases || [])];
+
+    for (let kIdx = 0; kIdx < kettoCampaigners.length; kIdx++) {
+      const kc = kettoCampaigners[kIdx];
+      let bestScore = 0;
+      for (const q of queries) {
+        const isAlias = q !== member.name;
+        for (const alt of kc.altNames) {
+          let s = scoreCandidate(q, alt);
+          if (isAlias && s >= MATCH_THRESHOLD) {
+            s = Math.min(1, s + 0.02);
+          }
+          if (s > bestScore) bestScore = s;
+        }
+      }
+      if (bestScore >= MATCH_THRESHOLD) {
+        candidates.push({ rIdx, kIdx, score: bestScore });
+      }
+    }
+  }
+
+  // Global greedy 1-to-1 assignment (highest score first, tie-break by higher raised amount)
+  candidates.sort((a, b) => {
+    if (Math.abs(b.score - a.score) > 1e-6) return b.score - a.score;
+    return kettoCampaigners[b.kIdx].raised - kettoCampaigners[a.kIdx].raised;
+  });
+
+  const matchedRoster = new Map();
+  const usedKetto = new Set();
+
+  for (const c of candidates) {
+    if (matchedRoster.has(c.rIdx) || usedKetto.has(c.kIdx)) continue;
+    matchedRoster.set(c.rIdx, { kc: kettoCampaigners[c.kIdx], score: c.score });
+    usedKetto.add(c.kIdx);
+  }
+
+  const campaigners = [];
+  const unmatchedRoster = [];
+
+  for (let rIdx = 0; rIdx < rosterMembers.length; rIdx++) {
+    const member = rosterMembers[rIdx];
+    const match = matchedRoster.get(rIdx);
+    if (match) {
+      campaigners.push({
+        name: member.name,
+        raised: match.kc.raised,
+        kettoName: match.kc.name,
+        url: match.kc.url,
+        matchScore: Number(match.score.toFixed(3)),
+      });
+    } else {
+      unmatchedRoster.push(member.name);
+      campaigners.push({
+        name: member.name,
+        raised: 0,
+      });
+    }
+  }
+
+  const unmatched = kettoCampaigners
+    .filter((_, kIdx) => !usedKetto.has(kIdx))
+    .map((kc) => ({
+      name: kc.name,
+      raised: kc.raised,
+      url: kc.url,
+    }));
+
+  return { campaigners, unmatched, unmatchedRoster };
+}
+
+async function main() {
+  console.log('Fetching U&I Ketto microsite metadata...');
+  const infoUrl = `https://www.ketto.org/api/microsite/info?with=banner;gallery;avtar;basicinfo;themeInfo;tabs;multilayer&access_url=${KETTO_ACCESS_URL}&currency=INR&showError=false`;
+  const info = await fetchJson(infoUrl);
+  const eventId = info?.data?.entity?.id;
+  if (!eventId) {
+    throw new Error('Could not resolve microsite event_id from Ketto info API');
+  }
+  console.log(`Resolved event_id=${eventId}`);
+
+  const amrGroup = await resolveGroupId(eventId, KETTO_GROUP_PATH);
+  console.log(
+    `Resolved group "${amrGroup.name}" (id=${amrGroup.id}, campaigns=${amrGroup.campaign_count}, group_raised=₹${amrGroup.raised_amount})`
+  );
+
+  const msearch = await discoverMeilisearchConfig();
+  const kettoCampaigners = await fetchAmrCampaigners(eventId, amrGroup.id, msearch);
+  console.log(`Fetched ${kettoCampaigners.length} campaigners from Ketto AMR.`);
+
+  if (kettoCampaigners.length === 0) {
+    throw new Error('Ketto returned 0 campaigners for AMR; aborting to preserve existing data.json');
+  }
+
+  const rosterMembers = TEAMS.flatMap((t) =>
+    t.members.map((m) => ({ ...m, teamNumber: t.number, teamName: t.name }))
+  );
+
+  const { campaigners, unmatched, unmatchedRoster } = matchRosterToKetto(
+    rosterMembers,
+    kettoCampaigners
+  );
+
+  console.log('\n=== Matched Roster Members ===');
+  for (const c of campaigners) {
+    if (c.kettoName) {
+      console.log(
+        `  [OK] ${c.name.padEnd(14)} -> ${c.kettoName.padEnd(26)} ₹${c.raised.toLocaleString('en-IN')} (score ${c.matchScore})`
+      );
+    }
+  }
+
+  console.log(`\n=== Unmatched Roster Names (${unmatchedRoster.length}) ===`);
+  if (unmatchedRoster.length === 0) {
+    console.log('  None! All roster members matched.');
+  } else {
+    for (const name of unmatchedRoster) {
+      console.warn(`  [UNMATCHED ROSTER] ${name} (defaulted to ₹0 — add alias in src/config.js if listed under another name)`);
+    }
+  }
+
+  console.log(`\n=== Unmatched Ketto AMR Campaigners (${unmatched.length}) ===`);
+  for (const u of unmatched) {
+    console.log(`  [KETTO ONLY] ${u.name.padEnd(26)} ₹${u.raised.toLocaleString('en-IN')}`);
+  }
+
+  const payload = {
+    updatedAt: new Date().toISOString(),
+    campaigners,
+    unmatched,
+  };
+
+  // Atomic write via temp file so existing public/data.json is never corrupted on failure
+  const tmpPath = `${DATA_PATH}.tmp`;
+  await fs.writeFile(tmpPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
+  await fs.rename(tmpPath, DATA_PATH);
+
+  const matchedTotal = campaigners.reduce((sum, c) => sum + c.raised, 0);
+  console.log(`\nSaved ${DATA_PATH}`);
+  console.log(`Matched Roster Total: ₹${matchedTotal.toLocaleString('en-IN')} across ${campaigners.length - unmatchedRoster.length}/${campaigners.length} matched members.`);
+}
+
+main().catch((err) => {
+  console.error('\n[FETCH FAILED] Keeping previous public/data.json intact.');
+  console.error(err);
+  process.exit(1);
+});
