@@ -27,7 +27,6 @@ export const TEAMS = [
       { name: 'Padmashree', aliases: [] },
       { name: 'Sunaina', aliases: [] },
       { name: 'Shreya', aliases: [] },
-      { name: 'Sreerakshitha', aliases: [] },
     ],
   },
   {
@@ -76,6 +75,7 @@ export const TEAMS = [
       { name: 'Nagashree', aliases: [] },
       { name: 'Navya', aliases: [] },
       { name: 'Akanksha', aliases: [] },
+      { name: 'Sreerakshitha', aliases: [] },
     ],
   },
   {
