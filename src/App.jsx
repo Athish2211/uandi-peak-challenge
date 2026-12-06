@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Clock, ExternalLink, Flame, HeartHandshake, Mountain, RefreshCw, Sparkles, Star, User } from 'lucide-react';
+import { Clock, ExternalLink, Flame, Mountain, RefreshCw, Sparkles, Star, User } from 'lucide-react';
 import CountUpNumber from './components/CountUpNumber.jsx';
 import LeaderboardStrip from './components/LeaderboardStrip.jsx';
 import SummitIllustration from './components/SummitIllustration.jsx';
 import TeamCard from './components/TeamCard.jsx';
-import { KETTO_ROOT_URL, PER_PERSON_TARGET, REFRESH_INTERVAL_MS } from './config.js';
+import { PER_PERSON_TARGET, REFRESH_INTERVAL_MS } from './config.js';
 import {
   buildChallengeState,
   formatINR,
@@ -298,20 +298,10 @@ export default function App() {
               </span>
             </p>
             <p className="footer-note">
-              Data is sourced from Ketto (Eagles › Sakkath Bengaluru › AMR) and refreshes automatically every 6 hours.
+              Data is sourced from Ketto and refreshes automatically every 6 hours.
               {fetchError ? ' Showing last saved snapshot.' : ''}
             </p>
           </div>
-
-          <a
-            href={KETTO_ROOT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="donate-cta"
-          >
-            <HeartHandshake size={18} aria-hidden="true" />
-            <span>Donate / Support a campaigner</span>
-          </a>
         </footer>
       </main>
     </div>
