@@ -4,7 +4,7 @@
  */
 
 export const OVERALL_TARGET = 370000;
-export const PER_PERSON_TARGET = 9250;
+export const PER_PERSON_TARGET = 8250;
 export const INDIVIDUAL_STAR_TARGET = 10000;
 export const REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
 
@@ -16,7 +16,7 @@ export const TEAMS = [
   {
     id: 'team-1',
     number: 1,
-    name: 'Summit Hawks',
+    name: 'Pavan Team',
     color: '#00F5D4',
     glow: 'rgba(0, 245, 212, 0.35)',
     mascot: 'hawk',
@@ -27,12 +27,13 @@ export const TEAMS = [
       { name: 'Padmashree', aliases: [] },
       { name: 'Sunaina', aliases: [] },
       { name: 'Shreya', aliases: [] },
+      { name: 'Sreerakshitha', aliases: [] },
     ],
   },
   {
     id: 'team-2',
     number: 2,
-    name: 'Ridge Runners',
+    name: 'Merlin Team',
     color: '#FF4ECD',
     glow: 'rgba(255, 78, 205, 0.35)',
     mascot: 'flame',
@@ -48,7 +49,7 @@ export const TEAMS = [
   {
     id: 'team-3',
     number: 3,
-    name: 'Peak Blazers',
+    name: 'Adha Ambanis',
     color: '#38BDF8',
     glow: 'rgba(56, 189, 248, 0.35)',
     mascot: 'bolt',
@@ -64,7 +65,7 @@ export const TEAMS = [
   {
     id: 'team-4',
     number: 4,
-    name: 'Crest Titans',
+    name: 'Aspiring Adanis',
     color: '#FBBF24',
     glow: 'rgba(251, 191, 36, 0.35)',
     mascot: 'shield',
@@ -80,7 +81,7 @@ export const TEAMS = [
   {
     id: 'team-5',
     number: 5,
-    name: 'Cloud Striders',
+    name: 'Siddharth Team',
     color: '#A78BFA',
     glow: 'rgba(167, 139, 250, 0.35)',
     mascot: 'compass',
@@ -89,12 +90,13 @@ export const TEAMS = [
       { name: 'Chandana', aliases: [] },
       { name: 'Abaan', aliases: [] },
       { name: 'Dhrithi', aliases: [] },
+      { name: 'Akshaya', aliases: [] },
     ],
   },
   {
     id: 'team-6',
     number: 6,
-    name: 'Alpine Wolves',
+    name: 'Titus Team',
     color: '#FB7185',
     glow: 'rgba(251, 113, 133, 0.35)',
     mascot: 'mountain',
@@ -103,12 +105,13 @@ export const TEAMS = [
       { name: 'Srikanth', aliases: [] },
       { name: 'Prapti', aliases: [] },
       { name: 'Sneha', aliases: [] },
+      { name: 'Shreyansh', aliases: []},
     ],
   },
   {
     id: 'team-7',
     number: 7,
-    name: 'Glacier Sparks',
+    name: 'Tisha Team',
     color: '#34D399',
     glow: 'rgba(52, 211, 153, 0.35)',
     mascot: 'snowflake',
@@ -117,12 +120,13 @@ export const TEAMS = [
       { name: 'Dhruthi', aliases: [] },
       { name: 'Mahapurni', aliases: [] },
       { name: 'Saniya', aliases: [] },
+      { name: 'Chitrashree', aliases: []},
     ],
   },
   {
     id: 'team-8',
     number: 8,
-    name: 'Apex Mavericks',
+    name: 'Tanush Team',
     color: '#FB923C',
     glow: 'rgba(251, 146, 60, 0.35)',
     mascot: 'rocket',
@@ -131,6 +135,7 @@ export const TEAMS = [
       { name: 'Priya', aliases: [] },
       { name: 'Sandhya', aliases: [] },
       { name: 'Mayasah', aliases: [] },
+      { name: 'Sahaana', aliases: [] },
     ],
   },
 ];

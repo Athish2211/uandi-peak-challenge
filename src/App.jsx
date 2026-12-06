@@ -4,7 +4,7 @@ import CountUpNumber from './components/CountUpNumber.jsx';
 import LeaderboardStrip from './components/LeaderboardStrip.jsx';
 import SummitIllustration from './components/SummitIllustration.jsx';
 import TeamCard from './components/TeamCard.jsx';
-import { KETTO_ROOT_URL, REFRESH_INTERVAL_MS } from './config.js';
+import { KETTO_ROOT_URL, PER_PERSON_TARGET, REFRESH_INTERVAL_MS } from './config.js';
 import {
   buildChallengeState,
   formatINR,
@@ -206,7 +206,7 @@ export default function App() {
               <h2>SQUAD SCORECARDS</h2>
             </div>
             <span className="section-sub">
-              Target = members × ₹9,250 · ★ Star badge at ₹10,000+
+              Target = members × {formatINR(PER_PERSON_TARGET)} · ★ Star badge at ₹10,000+
             </span>
           </div>
 

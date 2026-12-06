@@ -30,7 +30,7 @@ Because all data comes cleanly from JSON endpoints, `scripts/fetch-ketto.mjs` us
 
 `src/config.js` is the single source of truth for:
 - `OVERALL_TARGET = 370000` (`₹3,70,000`)
-- `PER_PERSON_TARGET = 9250` (`team target = members × ₹9,250`)
+- `PER_PERSON_TARGET = 8250` (`team target = members × ₹8,250`)
 - `INDIVIDUAL_STAR_TARGET = 10000` (`★` milestone badge)
 - `TEAMS`: Display names, colors, mascots, and member lists (`{ name, aliases }`)
 
