@@ -94,20 +94,6 @@ export default function App() {
       <main className="page-container">
         {/* 1. HERO HEADER & BOSS HP BAR */}
         <header className="hero-card">
-          <div className="hero-top-meta">
-            <div className="uandi-badge">
-              <Mountain size={15} aria-hidden="true" />
-              <span>U&amp;I FOR EVERY CHILD</span>
-            </div>
-            <div className="group-breadcrumb">
-              <span>EAGLES</span>
-              <span aria-hidden="true">›</span>
-              <span>SAKKATH BENGALURU</span>
-              <span aria-hidden="true">›</span>
-              <span className="group-amr">AMR</span>
-            </div>
-          </div>
-
           <div className="hero-title-wrap">
             <h1 className="hero-title">PEAK CHALLENGE</h1>
             <p className="hero-tagline">
