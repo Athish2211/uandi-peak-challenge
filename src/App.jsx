@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Clock, Flame, HeartHandshake, Mountain, RefreshCw, Sparkles } from 'lucide-react';
+import { Clock, ExternalLink, Flame, HeartHandshake, Mountain, RefreshCw, Sparkles, Star, User } from 'lucide-react';
 import CountUpNumber from './components/CountUpNumber.jsx';
 import LeaderboardStrip from './components/LeaderboardStrip.jsx';
 import SummitIllustration from './components/SummitIllustration.jsx';
@@ -167,12 +167,19 @@ export default function App() {
             </div>
 
             <div className="hero-quick-stats">
-              <span>
-                Leading Squad:{' '}
-                <strong style={{ color: leaderTeam?.color }}>
-                  Team {leaderTeam?.number} · {leaderTeam?.name}
-                </strong>
-              </span>
+              <div className="hero-stat-left">
+                <span>
+                  Leading Squad:{' '}
+                  <strong style={{ color: leaderTeam?.color }}>
+                    Team {leaderTeam?.number} · {leaderTeam?.name}
+                  </strong>
+                </span>
+                <span className="amr-breakdown">
+                  Squads: <strong>{formatINR(state.teamsRaised)}</strong>
+                  {' · '}
+                  Solo &amp; Other AMR: <strong>{formatINR(state.otherAmrRaised)}</strong>
+                </span>
+              </div>
               <span className="sync-pill">
                 <Clock size={13} aria-hidden="true" />
                 <span>Last updated: {lastUpdatedText}</span>
@@ -213,6 +220,72 @@ export default function App() {
             ))}
           </div>
         </section>
+
+        {/* 3B. SOLO CAMPAIGNER SPOTLIGHT (NOT IN ANY TEAM) */}
+        {state.soloCampaigners.length > 0 && (
+          <section className="solo-section" aria-label="Independent AMR campaigner">
+            <div className="section-heading-row">
+              <div className="section-heading">
+                <User size={18} className="heading-icon-cyan" aria-hidden="true" />
+                <h2>INDEPENDENT CAMPAIGNER</h2>
+              </div>
+              <span className="section-sub">
+                AMR fundraiser outside the 8 competing squads
+              </span>
+            </div>
+
+            <div className="solo-grid">
+              {state.soloCampaigners.map((person) => (
+                <article
+                  key={person.name}
+                  className={`solo-card ${person.hasStar ? 'solo-card-star' : ''}`}
+                >
+                  <div className="solo-identity">
+                    <span className="solo-avatar" aria-hidden="true">
+                      <User size={22} strokeWidth={2.2} />
+                    </span>
+                    <div>
+                      <div className="solo-kicker-row">
+                        <span className="pixel-tag">SOLO · AMR</span>
+                        <span className="solo-pill">Not in a squad</span>
+                        {person.hasStar && (
+                          <span
+                            className="star-medal"
+                            title="Reached ₹10,000+ individual milestone!"
+                          >
+                            <Star size={14} fill="currentColor" strokeWidth={2} />
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="solo-name">
+                        {person.url ? (
+                          <a
+                            href={person.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="solo-link"
+                          >
+                            <span>{person.name}</span>
+                            <ExternalLink size={14} aria-hidden="true" />
+                          </a>
+                        ) : (
+                          person.name
+                        )}
+                      </h3>
+                    </div>
+                  </div>
+
+                  <div className="solo-amount-box">
+                    <span className="solo-amount-label">RAISED SO FAR</span>
+                    <span className="solo-amount-value">
+                      <CountUpNumber value={person.raised} formatter={formatINR} />
+                    </span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* 4. FOOTER */}
         <footer className="site-footer">

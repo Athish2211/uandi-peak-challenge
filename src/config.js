@@ -135,6 +135,10 @@ export const TEAMS = [
   },
 ];
 
+export const SOLO_CAMPAIGNERS = [
+  { name: 'Athish', aliases: ['Athish Raj'], role: 'AMR Solo Campaigner' },
+];
+
 export function getTierForPercent(percent) {
   if (percent >= 100) return { label: 'Peak Legend', icon: '👑', className: 'tier-legend' };
   if (percent >= 50) return { label: 'Summiteer', icon: '⛰️', className: 'tier-summiteer' };

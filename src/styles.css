@@ -320,6 +320,23 @@ body {
   color: var(--text-secondary);
 }
 
+.hero-stat-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.amr-breakdown {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.amr-breakdown strong {
+  color: var(--text-secondary);
+}
+
 .sync-pill {
   display: inline-flex;
   flex-wrap: wrap;
@@ -892,6 +909,110 @@ body {
 
 .member-row-star .member-raised {
   color: #fde68a;
+}
+
+/* 3B. SOLO CAMPAIGNER CARD */
+.solo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.solo-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: var(--card-bg);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-left: 4px solid var(--cyan);
+  box-shadow: 0 12px 30px rgba(2, 6, 23, 0.42);
+}
+
+.solo-card-star {
+  border-color: rgba(251, 191, 36, 0.45);
+  border-left-color: var(--gold);
+}
+
+.solo-identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.solo-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cyan);
+  background: rgba(34, 211, 238, 0.14);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  flex-shrink: 0;
+}
+
+.solo-kicker-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.solo-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.solo-name {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.solo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.solo-link:hover {
+  color: var(--cyan);
+  text-decoration: underline;
+}
+
+.solo-amount-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.solo-amount-label {
+  font-family: var(--font-pixel);
+  font-size: 8.5px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.solo-amount-value {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: #ffffff;
 }
 
 /* 4. FOOTER */

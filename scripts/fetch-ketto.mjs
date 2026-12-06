@@ -5,6 +5,7 @@ import {
   KETTO_ACCESS_URL,
   KETTO_GROUP_PATH,
   KETTO_ROOT_URL,
+  SOLO_CAMPAIGNERS,
   TEAMS,
 } from '../src/config.js';
 
@@ -340,16 +341,21 @@ async function main() {
   }
 
   const rosterMembers = TEAMS.flatMap((t) =>
-    t.members.map((m) => ({ ...m, teamNumber: t.number, teamName: t.name }))
+    t.members.map((m) => ({ ...m, kind: 'team', teamNumber: t.number, teamName: t.name }))
   );
+  const soloMembers = SOLO_CAMPAIGNERS.map((s) => ({ ...s, kind: 'solo' }));
+  const allTracked = [...rosterMembers, ...soloMembers];
 
-  const { campaigners, unmatched, unmatchedRoster } = matchRosterToKetto(
-    rosterMembers,
+  const { campaigners: allMatched, unmatched, unmatchedRoster } = matchRosterToKetto(
+    allTracked,
     kettoCampaigners
   );
 
+  const campaigners = allMatched.slice(0, rosterMembers.length);
+  const soloCampaigners = allMatched.slice(rosterMembers.length);
+
   console.log('\n=== Matched Roster Members ===');
-  for (const c of campaigners) {
+  for (const c of [...campaigners, ...soloCampaigners]) {
     if (c.kettoName) {
       console.log(
         `  [OK] ${c.name.padEnd(14)} -> ${c.kettoName.padEnd(26)} ₹${c.raised.toLocaleString('en-IN')} (score ${c.matchScore})`
@@ -357,9 +363,9 @@ async function main() {
     }
   }
 
-  console.log(`\n=== Unmatched Roster Names (${unmatchedRoster.length}) ===`);
+  console.log(`\n=== Unmatched Tracked Names (${unmatchedRoster.length}) ===`);
   if (unmatchedRoster.length === 0) {
-    console.log('  None! All roster members matched.');
+    console.log('  None! All tracked members matched.');
   } else {
     for (const name of unmatchedRoster) {
       console.warn(`  [UNMATCHED ROSTER] ${name} (defaulted to ₹0 — add alias in src/config.js if listed under another name)`);
@@ -373,7 +379,9 @@ async function main() {
 
   const payload = {
     updatedAt: new Date().toISOString(),
+    groupRaised: Math.round(Number(amrGroup.raised_amount) || 0),
     campaigners,
+    soloCampaigners,
     unmatched,
   };
 
@@ -383,8 +391,9 @@ async function main() {
   await fs.rename(tmpPath, DATA_PATH);
 
   const matchedTotal = campaigners.reduce((sum, c) => sum + c.raised, 0);
+  const soloTotal = soloCampaigners.reduce((sum, c) => sum + c.raised, 0);
   console.log(`\nSaved ${DATA_PATH}`);
-  console.log(`Matched Roster Total: ₹${matchedTotal.toLocaleString('en-IN')} across ${campaigners.length - unmatchedRoster.length}/${campaigners.length} matched members.`);
+  console.log(`Matched Squads Total: ₹${matchedTotal.toLocaleString('en-IN')} | Solo: ₹${soloTotal.toLocaleString('en-IN')} | AMR Total: ₹${payload.groupRaised.toLocaleString('en-IN')}`);
 }
 
 main().catch((err) => {

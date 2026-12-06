@@ -1,5 +1,6 @@
 {
-  "updatedAt": "2026-12-06T16:24:22.871Z",
+  "updatedAt": "2026-12-06T16:30:39.117Z",
+  "groupRaised": 62218,
   "campaigners": [
     {
       "name": "Pavan",
@@ -276,12 +277,16 @@
       "matchScore": 0.97
     }
   ],
-  "unmatched": [
+  "soloCampaigners": [
     {
-      "name": "Athish Raj",
+      "name": "Athish",
       "raised": 8500,
-      "url": "https://www.ketto.org/fundraiser/Athish-Raj-for-U-and-I-Trust-1194256"
-    },
+      "kettoName": "Athish Raj",
+      "url": "https://www.ketto.org/fundraiser/Athish-Raj-for-U-and-I-Trust-1194256",
+      "matchScore": 1
+    }
+  ],
+  "unmatched": [
     {
       "name": "Akshaya Thangavel",
       "raised": 3700,

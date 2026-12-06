@@ -3,6 +3,7 @@ import {
   OVERALL_TARGET,
   PER_PERSON_TARGET,
   REFRESH_INTERVAL_MS,
+  SOLO_CAMPAIGNERS,
   TEAMS,
   getTierForPercent,
 } from '../config.js';
@@ -84,7 +85,38 @@ export function buildChallengeState(data) {
     rank: rankByTeamId.get(t.id),
   }));
 
-  const overallRaised = teams.reduce((sum, t) => sum + t.raised, 0);
+  const soloByName = new Map();
+  for (const s of data?.soloCampaigners || []) {
+    soloByName.set(normalizeKey(s.name), s);
+  }
+
+  const soloCampaigners = SOLO_CAMPAIGNERS.map((solo) => {
+    const record =
+      soloByName.get(normalizeKey(solo.name)) ||
+      byName.get(normalizeKey(solo.name));
+    const raised = Math.max(0, Math.round(Number(record?.raised) || 0));
+    return {
+      name: solo.name,
+      role: solo.role || 'AMR Solo Campaigner',
+      kettoName: record?.kettoName || null,
+      url: record?.url || null,
+      raised,
+      hasStar: raised >= INDIVIDUAL_STAR_TARGET,
+    };
+  });
+
+  const teamsRaised = teams.reduce((sum, t) => sum + t.raised, 0);
+  const soloRaised = soloCampaigners.reduce((sum, s) => sum + s.raised, 0);
+  const unmatchedRaised = (data?.unmatched || []).reduce(
+    (sum, u) => sum + Math.max(0, Math.round(Number(u.raised) || 0)),
+    0
+  );
+  const computedAmrTotal = teamsRaised + soloRaised + unmatchedRaised;
+  const overallRaised =
+    typeof data?.groupRaised === 'number' && data.groupRaised >= computedAmrTotal
+      ? Math.round(data.groupRaised)
+      : computedAmrTotal;
+
   const overallRawPercent =
     OVERALL_TARGET > 0 ? (overallRaised / OVERALL_TARGET) * 100 : 0;
   const overallDisplayPercent = Math.min(100, overallRawPercent);
@@ -93,6 +125,9 @@ export function buildChallengeState(data) {
   return {
     teams: teamsWithRank,
     rankedTeams: rankedTeams.map((t, idx) => ({ ...t, rank: idx + 1 })),
+    soloCampaigners,
+    teamsRaised,
+    otherAmrRaised: Math.max(0, overallRaised - teamsRaised),
     overallRaised,
     overallTarget: OVERALL_TARGET,
     overallRemaining,
