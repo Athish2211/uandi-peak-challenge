@@ -351,7 +351,9 @@ export default function RewardsPage({ currentData, rewardsBundle, fetchError }) 
             <article key={ch.id} className="rw-card rw-card-unconfirmed">
               <div className="rw-card-header">
                 <div>
-                  <span className="pixel-tag">UNCONFIRMED</span>
+                  <span className="pixel-tag">
+                    {ch.window ? `${ch.window.label} · UNCONFIRMED` : 'UNCONFIRMED'}
+                  </span>
                   <h3 className="rw-card-title">{ch.name}</h3>
                 </div>
                 <StatusBadge status="unconfirmed" />
@@ -360,7 +362,13 @@ export default function RewardsPage({ currentData, rewardsBundle, fetchError }) 
               <p className="rw-rule-text">{ch.ruleSummary}</p>
               <p className="rw-pending-question">{ch.pendingQuestion}</p>
 
-              {ch.potential?.amount !== null && ch.potential?.amount !== undefined ? (
+              {ch.window?.missingBaseline ? (
+                <div className="rw-potential-box">
+                  <span className="rw-potential-detail">
+                    Baseline needed in <code>data/baseline.json</code> (as of {formatIST(PAGES_LIVE_START)}) before computing {ch.window.label} deltas.
+                  </span>
+                </div>
+              ) : ch.potential?.amount !== null && ch.potential?.amount !== undefined ? (
                 <div className="rw-potential-box">
                   <span className="rw-potential-label">POTENTIAL (NOT COUNTED):</span>
                   <strong>{formatINR(ch.potential.amount)}</strong>

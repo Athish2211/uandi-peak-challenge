@@ -65,8 +65,8 @@ npm run build
 
 ## Open Questions (Configurable in `src/rewardsConfig.js`)
 
-1. **Target Takeover**: Are `"<15 / 15-30 / 30+"` the center's campaigner count or the number of campaigners hitting a target? Is the `12%` paid on top?
-2. **Top Campaigner**: What is the exact reward per milestone (`₹10K`–`₹2L`), and does it evaluate per week or overall?
+1. **Week 1 (Top Campaigner)**: What is the exact reward per milestone (`₹10K`–`₹2L`), and does it evaluate per week or overall?
+2. **Target Takeover**: Which week does it apply to, are `"<15 / 15-30 / 30+"` the center's campaigner count or the number of campaigners hitting a target, and is the `12%` paid on top?
 3. **The One Where Everybody Wins**: Which window and condition qualify for the `10%` payout?
-4. **Week 1 & Week 2 Activation & Bonus**: Should both use `cumulative_from_pages_live` or `window_only`?
+4. **Week 2 Activation & Bonus**: Should it use `cumulative_from_pages_live` or `window_only`?
 5. **Exact `PAGES_LIVE_START`**: Confirm exact IST timestamp (currently assumed `2026-12-03T00:00:00+05:30`).

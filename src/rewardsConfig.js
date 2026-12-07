@@ -62,13 +62,10 @@ export const WINDOWS = [
   {
     id: 'week-1',
     label: 'Week 1',
-    title: 'Week 1 (Pages Live → 9 Dec)',
+    title: 'Week 1 · Top Campaigner (Pages Live → 9 Dec)',
     activeStart: PAGES_LIVE_START,
     activeEnd: '2026-12-09T23:59:59+05:30',
-    measureStart:
-      WINDOW_MODES.WEEK_1 === 'cumulative_from_pages_live'
-        ? PAGES_LIVE_START
-        : PAGES_LIVE_START,
+    measureStart: PAGES_LIVE_START,
     measureEnd: '2026-12-09T23:59:59+05:30',
     mode: WINDOW_MODES.WEEK_1,
     requiresBaseline: true,
@@ -133,19 +130,7 @@ export const CHALLENGES = [
       { minAmount: 2500, reward: 100, label: '₹2,500+ Tier' },
     ],
   },
-  {
-    id: 'week-1-activation',
-    windowId: 'week-1',
-    name: 'Week 1 Activation & Bonus',
-    type: 'activation_pct_tier',
-    confirmed: true,
-    ruleSummary: '65% past ₹1,000 → ₹2,500 | 65% past ₹2,000 → ₹5,000 | 50% past ₹6,000 → ₹7,500 (highest tier only)',
-    tiers: [
-      { minPct: 50, minAmount: 6000, reward: 7500, label: '50% past ₹6,000' },
-      { minPct: 65, minAmount: 2000, reward: 5000, label: '65% past ₹2,000' },
-      { minPct: 65, minAmount: 1000, reward: 2500, label: '65% past ₹1,000' },
-    ],
-  },
+  // Week 1 is Top Campaigner (see below), not Activation & Bonus
   {
     id: 'week-2-activation',
     windowId: 'week-2',
@@ -198,28 +183,28 @@ export const CHALLENGES = [
   },
   // Unconfirmed challenges (never included in locked/provisional totals)
   {
-    id: 'target-takeover',
+    id: 'top-campaigner',
     windowId: 'week-1',
+    name: 'Week 1 · Top Campaigner',
+    type: 'top_campaigner',
+    confirmed: false,
+    ruleSummary: 'Milestones: ₹10K, ₹20K, ₹30K, ₹50K, ₹75K, ₹1L, ₹1.25L, ₹1.5L, ₹2L',
+    pendingQuestion:
+      'Clarify the reward per milestone and whether milestones reset weekly or apply cumulatively.',
+  },
+  {
+    id: 'target-takeover',
+    windowId: null,
     name: 'Target Takeover',
     type: 'target_takeover',
     confirmed: false,
     ruleSummary: '<15 → ₹7,500 | 15–30 → ₹15,000 | 30+ → ₹20,000, plus 12% of everything raised in the week',
     pendingQuestion:
-      'Clarify whether "<15 / 15-30 / 30+" refers to center campaigner count or campaigners hitting target, and whether 12% stacks on top.',
-  },
-  {
-    id: 'top-campaigner',
-    windowId: 'week-1',
-    name: 'Top Campaigner',
-    type: 'top_campaigner',
-    confirmed: false,
-    ruleSummary: 'Milestones: ₹10K, ₹20K, ₹30K, ₹50K, ₹75K, ₹1L, ₹1.25L, ₹1.5L, ₹2L',
-    pendingQuestion:
-      'Clarify the exact reward per milestone and whether milestones reset weekly or apply cumulatively.',
+      'Clarify which week this applies to, whether "<15 / 15-30 / 30+" refers to center campaigner count or campaigners hitting target, and whether 12% stacks on top.',
   },
   {
     id: 'everybody-wins',
-    windowId: 'week-1',
+    windowId: null,
     name: 'The One Where Everybody Wins',
     type: 'everybody_wins',
     confirmed: false,
@@ -230,9 +215,9 @@ export const CHALLENGES = [
 ];
 
 export const OPEN_QUESTIONS = [
-  'Target Takeover: Are "<15 / 15-30 / 30+" the center’s total campaigner count or the number of campaigners hitting a target, and is the 12% paid on top?',
-  'Top Campaigner: What is the reward for each milestone (₹10K–₹2L), and is it evaluated per week or overall?',
+  'Week 1 (Top Campaigner): What is the reward for each milestone (₹10K–₹2L), and is it evaluated per week or overall?',
+  'Target Takeover: Which week does it apply to, are "<15 / 15-30 / 30+" the center’s total campaigner count or the number of campaigners hitting a target, and is the 12% paid on top?',
   'The One Where Everybody Wins: Which window does it apply to, and what is the qualifying condition for the 10% payout?',
-  'Week 1 & Week 2 Activation & Bonus: Do they both use cumulative-from-pages-live amounts or week-only amounts?',
+  'Week 2 Activation & Bonus: Does it use cumulative-from-pages-live amounts or week-only amounts?',
   `Exact PAGES_LIVE_START date/time in IST (currently assumed ${PAGES_LIVE_START}).`,
 ];
