@@ -564,11 +564,13 @@ async function main() {
   for (const w of WINDOWS) {
     if (w.manualAwardOnly) continue;
     boundarySnapshots[w.id] = {};
-    const startSnap = findBoundarySnapshot(nextSnapshots, w.measureStart);
-    if (startSnap) {
-      boundarySnapshots[w.id].start = startSnap;
-      const p = path.join(SNAPSHOTS_DIR, `${w.id}-start.json`);
-      await writeAtomicJson(p, { windowId: w.id, boundary: 'start', targetTime: w.measureStart, ...startSnap });
+    if (nowMs >= Date.parse(w.measureStart)) {
+      const startSnap = findBoundarySnapshot(nextSnapshots, w.measureStart);
+      if (startSnap) {
+        boundarySnapshots[w.id].start = startSnap;
+        const p = path.join(SNAPSHOTS_DIR, `${w.id}-start.json`);
+        await writeAtomicJson(p, { windowId: w.id, boundary: 'start', targetTime: w.measureStart, ...startSnap });
+      }
     }
     if (nowMs >= Date.parse(w.measureEnd)) {
       const endSnap = findBoundarySnapshot(nextSnapshots, w.measureEnd);
