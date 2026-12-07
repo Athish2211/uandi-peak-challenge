@@ -34,15 +34,9 @@ jobs:
 
       - name: Fetch latest Ketto AMR data
         id: ketto_fetch
-        continue-on-error: true
         run: node scripts/fetch-ketto.mjs
 
-      - name: Preserve previous data if fetch failed
-        if: steps.ketto_fetch.outcome != 'success'
-        run: echo "::warning::Ketto fetch failed; keeping existing public/data.json."
-
       - name: Commit updated public/data.json
-        if: steps.ketto_fetch.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -56,7 +50,7 @@ jobs:
 
   deploy:
     needs: [fetch-data]
-    if: ${{ always() && (needs.fetch-data.result == 'success' || needs.fetch-data.result == 'skipped') }}
+    if: ${{ !cancelled() && (needs.fetch-data.result == 'success' || needs.fetch-data.result == 'skipped') }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

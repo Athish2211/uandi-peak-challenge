@@ -1,8 +1,9 @@
 {
-  "updatedAt": "2026-12-06T16:47:53.406Z",
-  "groupRaised": 62218,
+  "updatedAt": "2026-12-07T01:54:23.824Z",
+  "groupRaised": 65218,
   "campaigners": [
     {
+      "id": 1194278,
       "name": "Pavan",
       "raised": 0,
       "kettoName": "Pavan Kumar MG",
@@ -10,6 +11,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194294,
       "name": "Tanisha",
       "raised": 5380,
       "kettoName": "Tanisha Tatineni",
@@ -17,6 +19,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1199920,
       "name": "Ishitha",
       "raised": 750,
       "kettoName": "Ishita",
@@ -24,6 +27,7 @@
       "matchScore": 0.872
     },
     {
+      "id": 1194283,
       "name": "Padmashree",
       "raised": 2202,
       "kettoName": "Padmashree Salunke N",
@@ -31,6 +35,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194293,
       "name": "Sunaina",
       "raised": 0,
       "kettoName": "Sunaina Younus",
@@ -38,6 +43,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194288,
       "name": "Shreya",
       "raised": 0,
       "kettoName": "Shreya Ravikumar",
@@ -45,13 +51,7 @@
       "matchScore": 0.97
     },
     {
-      "name": "Sreerakshitha",
-      "raised": 400,
-      "kettoName": "Sreerakshitha",
-      "url": "https://www.ketto.org/fundraiser/Sreerakshitha-for-U-and-I-Trust-1194290",
-      "matchScore": 1
-    },
-    {
+      "id": 1194272,
       "name": "Merlin",
       "raised": 5200,
       "kettoName": "Merlin Jennifer S",
@@ -59,6 +59,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194255,
       "name": "Anusha",
       "raised": 0,
       "kettoName": "Anusha Thirthachar",
@@ -66,6 +67,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194289,
       "name": "Sreemoyee",
       "raised": 0,
       "kettoName": "Sreemoyee Chanda",
@@ -73,6 +75,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194292,
       "name": "Sristi",
       "raised": 1000,
       "kettoName": "Sristi R",
@@ -80,6 +83,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1199924,
       "name": "Murli",
       "raised": 0,
       "kettoName": "Murali",
@@ -87,6 +91,7 @@
       "matchScore": 0.848
     },
     {
+      "id": 1194296,
       "name": "Ayesha",
       "raised": 1359,
       "kettoName": "Ayesha Sheikh",
@@ -94,6 +99,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194262,
       "name": "Darshan",
       "raised": 13649,
       "kettoName": "Darshan",
@@ -101,6 +107,7 @@
       "matchScore": 1
     },
     {
+      "id": 1194251,
       "name": "Likith",
       "raised": 400,
       "kettoName": "Likith Shetty V",
@@ -108,6 +115,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194298,
       "name": "Neha",
       "raised": 25,
       "kettoName": "Neha V",
@@ -115,6 +123,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194280,
       "name": "Preetham",
       "raised": 0,
       "kettoName": "Preetham VK",
@@ -122,6 +131,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194270,
       "name": "Manasvi",
       "raised": 0,
       "kettoName": "Manasvi Bisht",
@@ -129,6 +139,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194254,
       "name": "Anitha",
       "raised": 1800,
       "kettoName": "Anitha Reddy",
@@ -136,6 +147,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194269,
       "name": "Mamatha",
       "raised": 11840,
       "kettoName": "Mamatha R",
@@ -147,6 +159,7 @@
       "raised": 0
     },
     {
+      "id": 1194264,
       "name": "Hansika",
       "raised": 0,
       "kettoName": "Hansika Purva",
@@ -154,6 +167,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1199723,
       "name": "Nagashree",
       "raised": 0,
       "kettoName": "Nagashree S",
@@ -161,6 +175,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194275,
       "name": "Navya",
       "raised": 0,
       "kettoName": "Navya S",
@@ -168,6 +183,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194259,
       "name": "Akanksha",
       "raised": 0,
       "kettoName": "Akanksha Priyadarshini",
@@ -175,6 +191,15 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194290,
+      "name": "Sreerakshitha",
+      "raised": 400,
+      "kettoName": "Sreerakshitha",
+      "url": "https://www.ketto.org/fundraiser/Sreerakshitha-for-U-and-I-Trust-1194290",
+      "matchScore": 1
+    },
+    {
+      "id": 1194284,
       "name": "Siddharth",
       "raised": 0,
       "kettoName": "Hc Siddhartha Reddy",
@@ -182,6 +207,7 @@
       "matchScore": 0.9
     },
     {
+      "id": 1194257,
       "name": "Chandana",
       "raised": 0,
       "kettoName": "Chandana R",
@@ -189,6 +215,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194252,
       "name": "Abaan",
       "raised": 0,
       "kettoName": "Abaan Khan",
@@ -196,6 +223,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194261,
       "name": "Dhrithi",
       "raised": 0,
       "kettoName": "Dhriti Ganeshan",
@@ -203,6 +231,7 @@
       "matchScore": 0.872
     },
     {
+      "id": 1194253,
       "name": "Akshaya",
       "raised": 3700,
       "kettoName": "Akshaya Thangavel",
@@ -210,6 +239,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194266,
       "name": "Titus",
       "raised": 2000,
       "kettoName": "Titus Johnson",
@@ -217,6 +247,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194291,
       "name": "Srikanth",
       "raised": 0,
       "kettoName": "Srikanth V",
@@ -224,6 +255,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194279,
       "name": "Prapti",
       "raised": 3000,
       "kettoName": "Prapti Mahadikar",
@@ -235,6 +267,7 @@
       "raised": 0
     },
     {
+      "id": 1194287,
       "name": "Shreyansh",
       "raised": 100,
       "kettoName": "Shreyansh Singh",
@@ -242,6 +275,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194297,
       "name": "Tisha",
       "raised": 171,
       "kettoName": "Tisha Hereford",
@@ -249,13 +283,15 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194260,
       "name": "Dhruthi",
-      "raised": 0,
+      "raised": 3000,
       "kettoName": "Dhruthi Choudary",
       "url": "https://www.ketto.org/fundraiser/Dhruthi-Choudary-for-U-and-I-Trust-1194260",
       "matchScore": 0.97
     },
     {
+      "id": 1194268,
       "name": "Mahapurni",
       "raised": 0,
       "kettoName": "Mahapurni S",
@@ -263,6 +299,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194286,
       "name": "Saniya",
       "raised": 742,
       "kettoName": "Saniya Stalin",
@@ -270,6 +307,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194258,
       "name": "Chitrashree",
       "raised": 0,
       "kettoName": "Chithrashree M",
@@ -277,6 +315,7 @@
       "matchScore": 0.932
     },
     {
+      "id": 1194295,
       "name": "Tanush",
       "raised": 0,
       "kettoName": "Tanush Gopal",
@@ -284,6 +323,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194273,
       "name": "Priya",
       "raised": 0,
       "kettoName": "Priya Modak",
@@ -291,6 +331,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194263,
       "name": "Sandhya",
       "raised": 0,
       "kettoName": "Sandhya Reddy H",
@@ -298,6 +339,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194271,
       "name": "Mayasah",
       "raised": 0,
       "kettoName": "Mayasah Mahwish Tariq",
@@ -305,6 +347,7 @@
       "matchScore": 0.97
     },
     {
+      "id": 1194285,
       "name": "Sahaana",
       "raised": 0,
       "kettoName": "Sahaana Venkat",
@@ -314,6 +357,7 @@
   ],
   "soloCampaigners": [
     {
+      "id": 1194256,
       "name": "Athish",
       "raised": 8500,
       "kettoName": "Athish Raj",
@@ -323,26 +367,31 @@
   ],
   "unmatched": [
     {
+      "id": 1194265,
       "name": "Kausalya Koushik",
       "raised": 0,
       "url": "https://www.ketto.org/fundraiser/Kausalya-Koushik-for-U-and-I-Trust-1194265"
     },
     {
+      "id": 1194267,
       "name": "Maanya Sahukar",
       "raised": 0,
       "url": "https://www.ketto.org/fundraiser/Maanya-Sahukar-for-U-and-I-Trust-1194267"
     },
     {
+      "id": 1194274,
       "name": "Namratha KS",
       "raised": 0,
       "url": "https://www.ketto.org/fundraiser/Namratha-KS-for-U-and-I-Trust-1194274"
     },
     {
+      "id": 1194276,
       "name": "Neya Balaji",
       "raised": 0,
       "url": "https://www.ketto.org/fundraiser/Neya-Balaji-for-U-and-I-Trust-1194276"
     },
     {
+      "id": 1194281,
       "name": "Prerana R",
       "raised": 0,
       "url": "https://www.ketto.org/fundraiser/Prerana-R-for-U-and-I-Trust-1194281"

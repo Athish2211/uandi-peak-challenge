@@ -14,6 +14,8 @@ const DATA_PATH = path.resolve(__dirname, '../public/data.json');
 
 const USER_AGENT =
   'UAndIPeakChallengeTracker/1.0 (+https://github.com/Athish2211/uandi-peak-challenge)';
+const BROWSER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 // Fallback public search-only Meilisearch config extracted from uandiforeverychild.ketto.org
 const FALLBACK_MSEARCH = {
@@ -39,7 +41,9 @@ async function fetchWithRetry(url, options = {}, maxAttempts = 3) {
       });
       if (!res.ok) {
         const text = await res.text().catch(() => '');
-        throw new Error(`HTTP ${res.status} for ${url}: ${text.slice(0, 200)}`);
+        const err = new Error(`HTTP ${res.status} for ${url}: ${text.slice(0, 200)}`);
+        err.status = res.status;
+        throw err;
       }
       return res;
     } catch (err) {
@@ -110,28 +114,75 @@ async function resolveGroupId(eventId, pathNames) {
   return currentGroup;
 }
 
-async function fetchAmrCampaigners(eventId, groupId, msearch) {
+function normalizeHit(hit) {
+  const title = (hit.title || '').trim();
+  const withMatch = title.match(/\bwith\s+(.+)$/i);
+  const titlePerson = withMatch ? withMatch[1].trim() : '';
+  const fullName = (hit.campaigner?.full_name || titlePerson || title).trim();
+  const rawInr = hit.raised?.currencies?.INR ?? Number(hit.raised?.raised ?? 0);
+  const raised = Math.round(Number(rawInr) || 0);
+  const url = hit.custom_tag
+    ? `https://www.ketto.org/fundraiser/${hit.custom_tag}`
+    : KETTO_ROOT_URL;
+
+  return {
+    id: hit.id,
+    name: fullName,
+    altNames: [...new Set([fullName, titlePerson].filter(Boolean))],
+    raised,
+    url,
+  };
+}
+
+async function fetchAmrViaMeilisearch(eventId, groupId, msearch) {
+  if (process.env.SIMULATE_MSEARCH_403 === '1') {
+    const err = new Error('Simulated HTTP 403 for Meilisearch');
+    err.status = 403;
+    throw err;
+  }
+
   const allHits = [];
   const limit = 100;
   let offset = 0;
 
   while (true) {
-    const res = await fetchJson(`${msearch.host}/indexes/${msearch.index}/search`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${msearch.key}`,
-        'Content-Type': 'application/json',
-        Origin: KETTO_ROOT_URL.replace(/\/$/, ''),
-        Referer: KETTO_ROOT_URL,
-      },
-      body: JSON.stringify({
-        q: '',
-        limit,
-        offset,
-        filter: [`event_entity_details_id=${eventId}`, `tag_id=${groupId}`],
-        sort: ['raised.currencies.INR:desc'],
-      }),
+    const body = JSON.stringify({
+      q: '',
+      limit,
+      offset,
+      filter: [`event_entity_details_id=${eventId}`, `tag_id=${groupId}`],
+      sort: ['raised.currencies.INR:desc'],
     });
+
+    let res;
+    try {
+      res = await fetchJson(`${msearch.host}/indexes/${msearch.index}/search`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${msearch.key}`,
+          'Content-Type': 'application/json',
+          'User-Agent': BROWSER_UA,
+          Origin: KETTO_ROOT_URL.replace(/\/$/, ''),
+          Referer: KETTO_ROOT_URL,
+        },
+        body,
+      });
+    } catch (err) {
+      // Retry once without Origin/Referer in case WAF dislikes cross-origin headers
+      if (err.status === 403) {
+        res = await fetchJson(`${msearch.host}/indexes/${msearch.index}/search`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${msearch.key}`,
+            'Content-Type': 'application/json',
+            'User-Agent': USER_AGENT,
+          },
+          body,
+        });
+      } else {
+        throw err;
+      }
+    }
 
     const hits = res?.hits || [];
     allHits.push(...hits);
@@ -140,25 +191,64 @@ async function fetchAmrCampaigners(eventId, groupId, msearch) {
     offset += limit;
   }
 
-  return allHits.map((hit) => {
-    const title = (hit.title || '').trim();
-    const withMatch = title.match(/\bwith\s+(.+)$/i);
-    const titlePerson = withMatch ? withMatch[1].trim() : '';
-    const fullName = (hit.campaigner?.full_name || titlePerson || title).trim();
-    const rawInr = hit.raised?.currencies?.INR ?? Number(hit.raised?.raised ?? 0);
-    const raised = Math.round(Number(rawInr) || 0);
-    const url = hit.custom_tag
-      ? `https://www.ketto.org/fundraiser/${hit.custom_tag}`
-      : KETTO_ROOT_URL;
+  return allHits.map(normalizeHit);
+}
 
-    return {
-      id: hit.id,
-      name: fullName,
-      altNames: [...new Set([fullName, titlePerson].filter(Boolean))],
-      raised,
-      url,
-    };
-  });
+async function loadExistingCampaignIds() {
+  try {
+    const raw = await fs.readFile(DATA_PATH, 'utf8');
+    const prev = JSON.parse(raw);
+    const allEntries = [
+      ...(prev.campaigners || []),
+      ...(prev.soloCampaigners || []),
+      ...(prev.unmatched || []),
+    ];
+    const ids = new Set();
+    for (const entry of allEntries) {
+      if (entry.id) {
+        ids.add(Number(entry.id));
+      } else if (entry.url) {
+        const m = entry.url.match(/-(\d+)$/);
+        if (m) ids.add(Number(m[1]));
+        else if (entry.url.includes('be-a-part-of-our-village')) ids.add(1194262);
+      }
+    }
+    return [...ids].filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+async function fetchAmrViaCampaignsApiFallback() {
+  const ids = await loadExistingCampaignIds();
+  if (ids.length === 0) {
+    throw new Error('No existing campaign IDs available for www.ketto.org/api/campaigns fallback');
+  }
+
+  console.log(`Falling back to www.ketto.org/api/campaigns/{id} for ${ids.length} known AMR campaigns...`);
+  const results = [];
+  const batchSize = 5;
+
+  for (let i = 0; i < ids.length; i += batchSize) {
+    const batch = ids.slice(i, i + batchSize);
+    const settled = await Promise.all(
+      batch.map(async (id) => {
+        const json = await fetchJson(
+          `https://www.ketto.org/api/campaigns/${id}?with=raised;campaigner&currency=INR`
+        );
+        if (!json?.data?.id) {
+          throw new Error(`Invalid campaign response for ID ${id}`);
+        }
+        return normalizeHit(json.data);
+      })
+    );
+    results.push(...settled);
+    if (i + batchSize < ids.length) {
+      await sleep(150);
+    }
+  }
+
+  return results;
 }
 
 function normalizeName(str) {
@@ -233,7 +323,6 @@ function scoreCandidate(rosterQuery, kettoName) {
     const kt = kTokens[i];
     if (kt.length < 3) continue; // ignore single-letter initials like "R" or "V"
     const sim = similarity(q, kt);
-    // Small tie-breaker preferring earlier token position
     const posBonus = i === 0 ? 0.015 : 0;
     bestTokenScore = Math.max(bestTokenScore, sim + posBonus);
   }
@@ -291,6 +380,7 @@ function matchRosterToKetto(rosterMembers, kettoCampaigners) {
     const match = matchedRoster.get(rIdx);
     if (match) {
       campaigners.push({
+        id: match.kc.id,
         name: member.name,
         raised: match.kc.raised,
         kettoName: match.kc.name,
@@ -309,6 +399,7 @@ function matchRosterToKetto(rosterMembers, kettoCampaigners) {
   const unmatched = kettoCampaigners
     .filter((_, kIdx) => !usedKetto.has(kIdx))
     .map((kc) => ({
+      id: kc.id,
       name: kc.name,
       raised: kc.raised,
       url: kc.url,
@@ -332,9 +423,18 @@ async function main() {
     `Resolved group "${amrGroup.name}" (id=${amrGroup.id}, campaigns=${amrGroup.campaign_count}, group_raised=₹${amrGroup.raised_amount})`
   );
 
-  const msearch = await discoverMeilisearchConfig();
-  const kettoCampaigners = await fetchAmrCampaigners(eventId, amrGroup.id, msearch);
-  console.log(`Fetched ${kettoCampaigners.length} campaigners from Ketto AMR.`);
+  let kettoCampaigners;
+  let sourceUsed = 'meilisearch';
+  try {
+    const msearch = await discoverMeilisearchConfig();
+    kettoCampaigners = await fetchAmrViaMeilisearch(eventId, amrGroup.id, msearch);
+  } catch (err) {
+    console.warn(`Meilisearch fetch failed (${err.message}). Switching to www.ketto.org/api/campaigns fallback...`);
+    sourceUsed = 'campaigns-api-fallback';
+    kettoCampaigners = await fetchAmrViaCampaignsApiFallback();
+  }
+
+  console.log(`Fetched ${kettoCampaigners.length} campaigners from Ketto AMR via ${sourceUsed}.`);
 
   if (kettoCampaigners.length === 0) {
     throw new Error('Ketto returned 0 campaigners for AMR; aborting to preserve existing data.json');

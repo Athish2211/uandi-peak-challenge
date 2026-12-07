@@ -24,7 +24,7 @@ Inspecting `https://uandiforeverychild.ketto.org/` in Chrome DevTools revealed t
    `POST https://msearch.ketto.org/indexes/fundraiser_prod/search`  
    Uses Ketto's public search-only Meilisearch key (discovered dynamically from the site's main JS bundle with a built-in fallback) filtered by `event_entity_details_id=9455690` and `tag_id=14580` to fetch every campaigner's `campaigner.full_name`, `title`, `raised.currencies.INR`, and `custom_tag` URL in JSON.
 
-Because all data comes cleanly from JSON endpoints, `scripts/fetch-ketto.mjs` uses native Node `fetch` with a polite `User-Agent` and exponential-backoff retries. If a fetch fails, `public/data.json` is left untouched so previously fetched data is never wiped.
+Because all data comes cleanly from JSON endpoints, `scripts/fetch-ketto.mjs` uses native Node `fetch` with a polite `User-Agent` and exponential-backoff retries. If `msearch.ketto.org` returns `403` from a cloud runner IP, the fetcher automatically falls back to `GET https://www.ketto.org/api/campaigns/{id}?with=raised;campaigner&currency=INR` for all tracked campaign IDs. If all fetches fail, `public/data.json` is left untouched so previously fetched data is never wiped.
 
 ## Configuration (`src/config.js`)
 
