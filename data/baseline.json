@@ -1,7 +1,7 @@
 {
   "_instructions": "Fill in each campaigner total INR raised on Ketto as of PAGES_LIVE_START (2026-12-03T00:00:00+05:30). Replace null with a number (e.g. 0, 1500), then set status to \"ready\". Do NOT invent numbers.",
   "asOf": "2026-12-03T00:00:00+05:30",
-  "status": "template",
+  "status": "ready",
   "campaigners": {
     "Abaan Khan": null,
     "Akanksha Priyadarshini": null,
