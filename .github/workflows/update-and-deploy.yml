@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '*/30 * * * *'
+    # Off-minute (:17) every 6 hours avoids GitHub Actions top-of-hour (:00) queue congestion/drops
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -32,22 +33,20 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      - name: Fetch latest Ketto AMR data & update snapshots/ledger
+      - name: Fetch latest Ketto AMR data
         id: ketto_fetch
-        env:
-          SKIP_IF_UNCHANGED: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: node scripts/fetch-ketto.mjs
 
-      - name: Commit updated data files
+      - name: Commit updated public/data.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet public/data.json data/; then
-            git add public/data.json data/
-            git commit -m "chore: refresh Ketto AMR fundraising & rewards data"
+          if ! git diff --quiet public/data.json; then
+            git add public/data.json
+            git commit -m "chore: refresh Ketto AMR fundraising data"
             git push origin HEAD:main
           else
-            echo "No changes in public/data.json or data/."
+            echo "No changes in public/data.json."
           fi
 
   deploy:

@@ -6,7 +6,7 @@
 export const OVERALL_TARGET = 370000;
 export const PER_PERSON_TARGET = 8250;
 export const INDIVIDUAL_STAR_TARGET = 10000;
-export const REFRESH_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
+export const REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
 
 export const KETTO_ROOT_URL = 'https://uandiforeverychild.ketto.org/';
 export const KETTO_ACCESS_URL = 'uandiforeverychild.ketto.org';
