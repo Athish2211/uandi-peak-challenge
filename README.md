@@ -64,7 +64,7 @@ npm run build
 ## Automated Updates & Deployment (GitHub Actions)
 
 `.github/workflows/update-and-deploy.yml` runs on:
-- `schedule`: `0 */6 * * *` (every 6 hours)
+- `schedule`: `17 */6 * * *` (every 6 hours at `:17` past the hour UTC — `00:17`, `06:17`, `12:17`, `18:17` UTC — avoiding GitHub Actions `:00` top-of-hour queue congestion/skips)
 - `workflow_dispatch`: manual trigger from the GitHub Actions tab
 - `push` to `main`
 

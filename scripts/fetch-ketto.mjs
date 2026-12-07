@@ -48,6 +48,9 @@ async function fetchWithRetry(url, options = {}, maxAttempts = 3) {
       return res;
     } catch (err) {
       lastErr = err;
+      if (err.status === 403 || err.status === 404) {
+        break;
+      }
       if (attempt < maxAttempts) {
         const delayMs = 1000 * Math.pow(2, attempt - 1) + Math.floor(Math.random() * 400);
         console.warn(`[retry ${attempt}/${maxAttempts}] ${err.message} — waiting ${delayMs}ms`);
