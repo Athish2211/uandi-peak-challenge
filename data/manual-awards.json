@@ -1,0 +1,13 @@
+{
+  "awards": [
+    {
+      "challengeId": "ttd-1-per-campaigner",
+      "windowId": "ttd-1",
+      "amount": 1500,
+      "status": "locked",
+      "source": "manual",
+      "awardedAt": "2026-12-03T12:00:00+05:30",
+      "note": "awarded by U&I; calculation starts after this challenge"
+    }
+  ]
+}

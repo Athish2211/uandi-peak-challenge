@@ -8,9 +8,21 @@ import {
   SOLO_CAMPAIGNERS,
   TEAMS,
 } from '../src/config.js';
+import { WINDOWS } from '../src/rewardsConfig.js';
+import {
+  extractAllCampaignerTotals,
+  findBoundarySnapshot,
+  lockClosedWindows,
+} from '../src/lib/rewards.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_PATH = path.resolve(__dirname, '../public/data.json');
+const DATA_DIR = path.resolve(__dirname, '../data');
+const HISTORY_PATH = path.join(DATA_DIR, 'history.json');
+const SNAPSHOTS_DIR = path.join(DATA_DIR, 'snapshots');
+const LEDGER_PATH = path.join(DATA_DIR, 'rewards-ledger.json');
+const BASELINE_PATH = path.join(DATA_DIR, 'baseline.json');
+const MANUAL_AWARDS_PATH = path.join(DATA_DIR, 'manual-awards.json');
 
 const USER_AGENT =
   'UAndIPeakChallengeTracker/1.0 (+https://github.com/Athish2211/uandi-peak-challenge)';
@@ -488,15 +500,115 @@ async function main() {
     unmatched,
   };
 
-  // Atomic write via temp file so existing public/data.json is never corrupted on failure
-  const tmpPath = `${DATA_PATH}.tmp`;
-  await fs.writeFile(tmpPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
-  await fs.rename(tmpPath, DATA_PATH);
+  // Read previous state to detect semantic changes (amounts, groupRaised, or new boundary/ledger writes)
+  const prevRaw = await fs.readFile(DATA_PATH, 'utf8').catch(() => null);
+  const prevPayload = prevRaw ? JSON.parse(prevRaw) : null;
+  const currentTotalsMap = extractAllCampaignerTotals(payload);
+  const prevTotalsMap = extractAllCampaignerTotals(prevPayload);
+  const amountsChanged =
+    !prevPayload ||
+    prevPayload.groupRaised !== payload.groupRaised ||
+    JSON.stringify(currentTotalsMap) !== JSON.stringify(prevTotalsMap);
+
+  const nowMs = Date.now();
+  const nearBoundary = WINDOWS.some((w) => {
+    const startMs = Date.parse(w.measureStart);
+    const endMs = Date.parse(w.measureEnd);
+    return (
+      Math.abs(nowMs - startMs) <= 35 * 60 * 1000 ||
+      Math.abs(nowMs - endMs) <= 35 * 60 * 1000
+    );
+  });
+
+  // Update history, boundary snapshots, and rewards ledger
+  await fs.mkdir(SNAPSHOTS_DIR, { recursive: true });
+  const history = await fs
+    .readFile(HISTORY_PATH, 'utf8')
+    .then((t) => JSON.parse(t))
+    .catch(() => ({ snapshots: [] }));
+  const baseline = await fs
+    .readFile(BASELINE_PATH, 'utf8')
+    .then((t) => JSON.parse(t))
+    .catch(() => null);
+  const manualAwards = await fs
+    .readFile(MANUAL_AWARDS_PATH, 'utf8')
+    .then((t) => JSON.parse(t))
+    .catch(() => ({ awards: [] }));
+  const ledger = await fs
+    .readFile(LEDGER_PATH, 'utf8')
+    .then((t) => JSON.parse(t))
+    .catch(() => ({ entries: [] }));
+
+  const nextSnapshots = [...(history.snapshots || [])];
+  const snapshotRecord = {
+    fetchedAt: payload.updatedAt,
+    campaigners: currentTotalsMap,
+  };
+
+  const skipUnchanged =
+    process.env.SKIP_IF_UNCHANGED === '1' &&
+    !amountsChanged &&
+    !nearBoundary &&
+    nextSnapshots.length > 0;
+
+  if (skipUnchanged) {
+    console.log('\nNo campaigner amount changes and not near a window boundary; skipping file writes to avoid noisy commits.');
+    return;
+  }
+
+  nextSnapshots.push(snapshotRecord);
+  const nextHistory = { snapshots: nextSnapshots };
+
+  // Save named boundary snapshots <windowId>-start.json and <windowId>-end.json
+  const boundarySnapshots = {};
+  for (const w of WINDOWS) {
+    if (w.manualAwardOnly) continue;
+    boundarySnapshots[w.id] = {};
+    const startSnap = findBoundarySnapshot(nextSnapshots, w.measureStart);
+    if (startSnap) {
+      boundarySnapshots[w.id].start = startSnap;
+      const p = path.join(SNAPSHOTS_DIR, `${w.id}-start.json`);
+      await writeAtomicJson(p, { windowId: w.id, boundary: 'start', targetTime: w.measureStart, ...startSnap });
+    }
+    if (nowMs >= Date.parse(w.measureEnd)) {
+      const endSnap = findBoundarySnapshot(nextSnapshots, w.measureEnd);
+      if (endSnap) {
+        boundarySnapshots[w.id].end = endSnap;
+        const p = path.join(SNAPSHOTS_DIR, `${w.id}-end.json`);
+        await writeAtomicJson(p, { windowId: w.id, boundary: 'end', targetTime: w.measureEnd, ...endSnap });
+      }
+    }
+  }
+
+  // Lock any newly closed windows into append-only data/rewards-ledger.json
+  const { ledger: updatedLedger, newlyLocked } = lockClosedWindows({
+    now: new Date(nowMs),
+    currentData: payload,
+    history: nextHistory,
+    baseline,
+    manualAwards,
+    ledger,
+    boundarySnapshots,
+  });
+
+  if (newlyLocked.length > 0) {
+    console.log(`\nLocked ${newlyLocked.length} newly completed challenge(s) into data/rewards-ledger.json.`);
+  }
+
+  await writeAtomicJson(DATA_PATH, payload);
+  await writeAtomicJson(HISTORY_PATH, nextHistory);
+  await writeAtomicJson(LEDGER_PATH, updatedLedger);
 
   const matchedTotal = campaigners.reduce((sum, c) => sum + c.raised, 0);
   const soloTotal = soloCampaigners.reduce((sum, c) => sum + c.raised, 0);
-  console.log(`\nSaved ${DATA_PATH}`);
+  console.log(`\nSaved ${DATA_PATH}, ${HISTORY_PATH}, and ${LEDGER_PATH}`);
   console.log(`Matched Squads Total: ₹${matchedTotal.toLocaleString('en-IN')} | Solo: ₹${soloTotal.toLocaleString('en-IN')} | AMR Total: ₹${payload.groupRaised.toLocaleString('en-IN')}`);
+}
+
+async function writeAtomicJson(filePath, data) {
+  const tmpPath = `${filePath}.tmp`;
+  await fs.writeFile(tmpPath, JSON.stringify(data, null, 2) + '\n', 'utf8');
+  await fs.rename(tmpPath, filePath);
 }
 
 main().catch((err) => {
