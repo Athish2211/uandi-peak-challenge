@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-09T11:22:30.718Z",
-  "groupRaised": 71591,
+  "updatedAt": "2026-12-09T16:23:12.355Z",
+  "groupRaised": 72491,
   "campaigners": [
     {
       "id": 1194278,
@@ -53,7 +53,7 @@
     {
       "id": 1194272,
       "name": "Merlin",
-      "raised": 5200,
+      "raised": 5600,
       "kettoName": "Merlin Jennifer S",
       "url": "https://www.ketto.org/fundraiser/Merlin-Jennifer-S-for-U-and-I-Trust-1194272",
       "matchScore": 0.97
@@ -84,11 +84,11 @@
     },
     {
       "id": 1199924,
-      "name": "Murli",
+      "name": "Murali",
       "raised": 0,
       "kettoName": "Murali",
       "url": "https://www.ketto.org/fundraiser/Murali-for-U-and-I-Trust-1199924",
-      "matchScore": 0.848
+      "matchScore": 1
     },
     {
       "id": 1194296,
@@ -153,10 +153,6 @@
       "kettoName": "Mamatha R",
       "url": "https://www.ketto.org/fundraiser/Mamatha-R-for-U-and-I-Trust-1194269",
       "matchScore": 0.97
-    },
-    {
-      "name": "Raksha",
-      "raised": 0
     },
     {
       "id": 1194264,
@@ -233,9 +229,17 @@
     {
       "id": 1194253,
       "name": "Akshaya",
-      "raised": 3700,
+      "raised": 4200,
       "kettoName": "Akshaya Thangavel",
       "url": "https://www.ketto.org/fundraiser/Akshaya-Thangavel-for-U-and-I-Trust-1194253",
+      "matchScore": 0.97
+    },
+    {
+      "id": 1194281,
+      "name": "Prerana",
+      "raised": 0,
+      "kettoName": "Prerana R",
+      "url": "https://www.ketto.org/fundraiser/Prerana-R-for-U-and-I-Trust-1194281",
       "matchScore": 0.97
     },
     {
@@ -389,12 +393,6 @@
       "name": "Neya Balaji",
       "raised": 0,
       "url": "https://www.ketto.org/fundraiser/Neya-Balaji-for-U-and-I-Trust-1194276"
-    },
-    {
-      "id": 1194281,
-      "name": "Prerana R",
-      "raised": 0,
-      "url": "https://www.ketto.org/fundraiser/Prerana-R-for-U-and-I-Trust-1194281"
     }
   ]
 }

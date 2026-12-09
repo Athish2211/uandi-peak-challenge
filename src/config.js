@@ -4,7 +4,7 @@
  */
 
 export const OVERALL_TARGET = 370000;
-export const PER_PERSON_TARGET = 8250;
+export const PER_PERSON_TARGET = 8500;
 export const INDIVIDUAL_STAR_TARGET = 10000;
 export const REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
 
@@ -41,7 +41,7 @@ export const TEAMS = [
       { name: 'Anusha', aliases: [] },
       { name: 'Sreemoyee', aliases: [] },
       { name: 'Sristi', aliases: [] },
-      { name: 'Murli', aliases: [] },
+      { name: 'Murali', aliases: [] },
       { name: 'Ayesha', aliases: [] },
     ],
   },
@@ -70,7 +70,6 @@ export const TEAMS = [
     mascot: 'shield',
     members: [
       { name: 'Mamatha', aliases: [] },
-      { name: 'Raksha', aliases: [] },
       { name: 'Hansika', aliases: [] },
       { name: 'Nagashree', aliases: [] },
       { name: 'Navya', aliases: [] },
@@ -91,6 +90,7 @@ export const TEAMS = [
       { name: 'Abaan', aliases: [] },
       { name: 'Dhrithi', aliases: [] },
       { name: 'Akshaya', aliases: [] },
+      { name: 'Prerana', aliases: [] },
     ],
   },
   {
