@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
+import { motion } from 'framer-motion';
 import { Crown, ExternalLink, Sparkles, Star } from 'lucide-react';
 import CountUpNumber from './CountUpNumber.jsx';
 import TeamMascot from './TeamMascot.jsx';
@@ -37,9 +38,11 @@ export default function TeamCard({ team, isHighlighted }) {
   const pctRounded = Math.round(team.displayPercent);
 
   return (
-    <article
+    <motion.article
       id={team.id}
       ref={cardRef}
+      layout
+      transition={{ type: 'spring', stiffness: 320, damping: 28 }}
       className={`team-card ${team.rank === 1 ? 'team-card-leader' : ''} ${
         team.goalReached ? 'team-card-goal' : ''
       } ${isHighlighted ? 'team-card-highlight' : ''}`}
@@ -154,6 +157,6 @@ export default function TeamCard({ team, isHighlighted }) {
           </li>
         ))}
       </ul>
-    </article>
+    </motion.article>
   );
 }

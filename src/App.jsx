@@ -197,7 +197,7 @@ export default function App() {
           </div>
 
           <div className="teams-grid">
-            {state.teams.map((team) => (
+            {state.rankedTeams.map((team) => (
               <TeamCard
                 key={team.id}
                 team={team}
@@ -284,7 +284,7 @@ export default function App() {
               </span>
             </p>
             <p className="footer-note">
-              Data is sourced from Ketto and refreshes automatically every 6 hours.
+              Data is sourced from Ketto and refreshes automatically every hour.
               {fetchError ? ' Showing last saved snapshot.' : ''}
             </p>
           </div>

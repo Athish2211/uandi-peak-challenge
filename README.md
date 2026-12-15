@@ -8,7 +8,7 @@ A live, game-inspired single-page fundraising leaderboard for the **U&I for Ever
 - **Summit Ascent Trail**: Stylized mountain silhouette showing each squad's climbing flag along the ridge from Base Camp (`0%`) to Peak (`100%`).
 - **Animated Live Leaderboard Strip**: Ranks teams live by `%` of team target reached, with Gold/Silver/Bronze badges and smooth FLIP reorder animations.
 - **8 Squad Scorecards**: Responsive `4 / 2 / 1` grid with unique team colors, mascot emblems, tier badges (`Base Camp`, `Rookie`, `Climber`, `Summiteer`, `Peak Legend`), XP progress bars, confetti celebration on `100%` goal completion, and member lists sorted descending with a `★` milestone badge at `₹10,000+`.
-- **Auto-Refresh Every 6 Hours**: GitHub Actions fetches Ketto data every 6 hours (`0 */6 * * *`), commits `public/data.json` when changed, and redeploys GitHub Pages. Open browser tabs also poll `data.json` every 6 hours and display a live `next update in HH:MM` countdown.
+- **Auto-Refresh Every Hour**: GitHub Actions fetches Ketto data every hour (`17 * * * *`), commits `public/data.json` when changed, and redeploys GitHub Pages. Open browser tabs also poll `data.json` every hour and display a live `next update in HH:MM` countdown.
 
 ## Data Source Discovery (Ketto API / XHR Findings)
 
@@ -64,7 +64,7 @@ npm run build
 ## Automated Updates & Deployment (GitHub Actions)
 
 `.github/workflows/update-and-deploy.yml` runs on:
-- `schedule`: `17 */6 * * *` (every 6 hours at `:17` past the hour UTC — `00:17`, `06:17`, `12:17`, `18:17` UTC — avoiding GitHub Actions `:00` top-of-hour queue congestion/skips)
+- `schedule`: `17 * * * *` (every hour at `:17` past the hour UTC — avoiding GitHub Actions `:00` top-of-hour queue congestion/skips)
 - `workflow_dispatch`: manual trigger from the GitHub Actions tab
 - `push` to `main`
 
