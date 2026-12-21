@@ -5,7 +5,7 @@ on:
     branches: [main]
   schedule:
     # Hourly at :17 past the hour to avoid GitHub Actions top-of-hour (:00) congestion
-    - cron: '17 * * * *'
+    - cron: '17 */8 * * *'
   workflow_dispatch:
 
 permissions:
